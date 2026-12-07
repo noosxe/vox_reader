@@ -111,7 +111,7 @@ main :: proc() {
     }
 }
 
-read_chunk_header :: proc(file: os.Handle) -> (string, os.Error) {
+read_chunk_header :: proc(file: ^os.File) -> (string, os.Error) {
     header := ChunkHeader{}
     _, err := os.read_ptr(file, rawptr(&header), size_of(ChunkHeader))
     if err != nil {
@@ -125,7 +125,7 @@ read_chunk_header :: proc(file: os.Handle) -> (string, os.Error) {
     return fmt.tprintf("%s", header.id), nil
 }
 
-read_model_size :: proc(file: os.Handle) -> (result: ModelSize, err: os.Error) {
+read_model_size :: proc(file: ^os.File) -> (result: ModelSize, err: os.Error) {
     _, err = os.read_ptr(file, rawptr(&result), size_of(ModelSize))
     if err != nil {
         return
@@ -136,7 +136,7 @@ read_model_size :: proc(file: os.Handle) -> (result: ModelSize, err: os.Error) {
     return
 }
 
-read_xyzi :: proc(file: os.Handle, allocator := context.allocator) -> ([]XYZI, os.Error) {
+read_xyzi :: proc(file: ^os.File, allocator := context.allocator) -> ([]XYZI, os.Error) {
     num_voxels: u32
     _, err := os.read_ptr(file, rawptr(&num_voxels), size_of(u32))
     if err != nil {
@@ -154,8 +154,8 @@ read_xyzi :: proc(file: os.Handle, allocator := context.allocator) -> ([]XYZI, o
     return voxels, nil
 }
 
-read_palette :: proc(file: os.Handle) -> (palette: [256]u32, err: os.Error) {
-    _, err = os.read_ptr(file, raw_data(&palette), 256 * size_of(u32))
+read_palette :: proc(file: ^os.File) -> (palette: [256]u32, err: os.Error) {
+    _, err = os.read_ptr(file, &palette, 256 * size_of(u32))
     if err != nil {
         return
     }
